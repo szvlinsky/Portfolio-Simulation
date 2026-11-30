@@ -2,6 +2,7 @@ import numpy as np
 
 from portfolio_simulation.monte_carlo import mc_mean
 from portfolio_simulation.simulation import (
+    calibrate,
     expected_portfolio_value,
     portfolio_value,
     sample_log_returns,
@@ -34,6 +35,7 @@ def test_mc_mean_matches_exact_expectation():
     paths = simulate_asset_paths(s0, mu, COV, 50, 50_000, rng)
     mean, se = mc_mean(portfolio_value(paths, shares)[:, -1])
     assert abs(mean - expected_portfolio_value(s0, mu, shares, 50)) < 4 * se
+
 
 def test_calibrate_recovers_parameters():
     rng = np.random.default_rng(2)

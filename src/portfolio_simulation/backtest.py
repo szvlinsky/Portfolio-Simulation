@@ -33,6 +33,12 @@ def rolling_var_backtest(
         paths = simulate_asset_paths(s0, mu, cov, horizon, n_paths, rng)
         var = value_at_risk(portfolio_value(paths, shares)[:, -1], 1.0, alpha)
         realised = float(shares @ prices.iloc[t + horizon].to_numpy() - 1.0)
-        rows.append({"date": prices.index[t], "var": var,
-                     "realised_return": realised, "breach": realised < -var})
+        rows.append(
+            {
+                "date": prices.index[t],
+                "var": var,
+                "realised_return": realised,
+                "breach": realised < -var,
+            }
+        )
     return pd.DataFrame(rows).set_index("date")

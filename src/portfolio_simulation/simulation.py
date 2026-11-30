@@ -44,6 +44,7 @@ def expected_portfolio_value(s0: Array, mu: Array, shares: Array, n_days: int) -
     """Exact E[V_T] = sum_i x_i * s0_i * exp(mu_i * T) in this model."""
     return float(shares @ (s0 * np.exp(mu * n_days)))
 
+
 def calibrate(log_returns: Array) -> tuple[Array, Array]:
     """Estimate (mu, cov) of the daily model from log-returns, shape (days, n_assets).
 
