@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install (Python z .python-version, grupy dev + mlops)
+        run: uv sync --group mlops
+      - name: Lint
+        run: uv run ruff check .
+      - name: Tests (szybkie) + pokrycie
+        run: uv run pytest --cov=portfolio_simulation --cov-report=term-missing
+
+  slow:
+    # Testy zbieżności RL do rozwiązania Mertona + bramka regresji metryki.
+    if: github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync --group mlops
+      - name: Testy wolne
+        run: uv run pytest -m slow
+      - name: Etap merton_check i bramka jakości
+        run: |
+          uv run python -m portfolio_simulation.cli merton-check
+          uv run python -c "import json,sys; m=json.load(open('metrics/merton.json')); print(m); sys.exit(m['abs_error']>0.05)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: metrics
+          path: metrics/merton.json
