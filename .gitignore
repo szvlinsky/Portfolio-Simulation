@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+dist/
+*.egg-info/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# MLflow (lokalny backend)
+mlflow.db
+mlruns/
+mlartifacts/
+
+# DVC: dane i artefakty pipeline'u trzyma DVC, nie git
+/data/processed
+/models
+/reports
+/metrics/*.png
+.dvc/cache
+.dvc/tmp
+.dvc/config.local
+
+.DS_Store

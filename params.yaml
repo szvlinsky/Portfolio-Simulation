@@ -1,0 +1,48 @@
+# Hiperparametry pipeline'u. DVC śledzi zmiany w poszczególnych sekcjach (patrz dvc.yaml),
+# a MLflow zapisuje je przy każdym uruchomieniu.
+data:
+  tickers: [kgh, pkn, pko, pzu]
+  raw_dir: data/raw
+  start: "2019-01-01"
+
+calibration:
+  mu_shrinkage: 0.5 # mu_uzyte = l * mu_hat + (1 - l) * srednia(mu_hat)
+
+env:
+  cost: 0.001 # koszt transakcji za jednostkę obrotu
+  rf_annual: 0.0 # roczna stopa wolna od ryzyka (gotówka)
+  window: 20
+  features: weights # bias | weights | full
+  horizon: 32
+  batch: 512
+
+rl:
+  iterations: 300
+  gamma: 0.95
+  sigma: 0.2
+  lr: 1.0
+  lr_tau: 100.0
+  lr_kappa: 0.6
+  optimizer: sgd # sgd | adam
+  baseline: reference # reference | loo
+  seed: 0
+
+evaluate:
+  train_window: 500
+  test_window: 63
+  rl_iterations: 100
+  gamma_risk: 1.0
+
+merton_check:
+  mu_annual: 0.08
+  sigma_daily: 0.02
+  iterations: 600
+  batch: 1024
+  horizon: 16
+  lr: 1.0
+  seed: 1
+
+tracking:
+  enabled: true
+  experiment: portfolio-rl
+  uri: sqlite:///mlflow.db
