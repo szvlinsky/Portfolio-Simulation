@@ -1,0 +1,64 @@
+# Pipeline: dane -> kalibracja -> trening RL -> ewaluacja.  Uruchom: dvc repro
+# Zmiana kodu, danych albo sekcji params.yaml uruchomi tylko zależne etapy.
+stages:
+  calibrate:
+    cmd: python -m portfolio_simulation.cli calibrate
+    deps:
+      - data/raw
+      - src/portfolio_simulation/data.py
+      - src/portfolio_simulation/simulation.py
+    params:
+      - data
+      - calibration
+    outs:
+      - data/processed/model.npz
+
+  train:
+    cmd: python -m portfolio_simulation.cli train
+    deps:
+      - data/processed/model.npz
+      - src/portfolio_simulation/rl
+      - src/portfolio_simulation/benchmarks.py
+    params:
+      - env
+      - rl
+    outs:
+      - models/agent.npz
+    metrics:
+      - metrics/train.json:
+          cache: false
+
+  evaluate:
+    cmd: python -m portfolio_simulation.cli evaluate
+    deps:
+      - data/raw
+      - src/portfolio_simulation/rl
+      - src/portfolio_simulation/benchmarks.py
+    params:
+      - data
+      - calibration
+      - env
+      - rl
+      - evaluate
+    outs:
+      - reports/walk_forward_wealth.csv
+      - reports/walk_forward.png
+    metrics:
+      - metrics/walk_forward.json:
+          cache: false
+
+  merton_check:
+    cmd: python -m portfolio_simulation.cli merton-check
+    deps:
+      - src/portfolio_simulation/rl
+      - src/portfolio_simulation/benchmarks.py
+    params:
+      - merton_check
+    metrics:
+      - metrics/merton.json:
+          cache: false
+
+plots:
+  - reports/walk_forward_wealth.csv:
+      x: Date
+      title: Walk-forward - wartość portfela

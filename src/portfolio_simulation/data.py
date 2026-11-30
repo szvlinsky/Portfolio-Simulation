@@ -1,10 +1,11 @@
 """Loading daily prices from CSV files and downloading them from Yahoo Finance."""
 
+import warnings
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
-import yfinance as yf
-import warnings
+
 
 def download_yahoo(
     ticker: str, data_dir: Path, start: str = "2019-01-01", suffix: str = ".WA"
@@ -13,6 +14,8 @@ def download_yahoo(
 
     Prices are adjusted for splits and dividends (total-return prices).
     """
+    import yfinance as yf  # lazy: the package imports (and tests run) without yfinance/network
+
     with warnings.catch_warnings():
         warnings.filterwarnings("ignore", module="yfinance")
         df = yf.download(
